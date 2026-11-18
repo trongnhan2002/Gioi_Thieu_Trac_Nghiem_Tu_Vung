@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc Nghiệm Từ Vựng — Giới thiệu ứng dụng học từ vựng thông minh</title>
+<meta name="description" content="Trắc Nghiệm Từ Vựng (Quizling) — ứng dụng học từ vựng bằng trắc nghiệm, nhập từ, ôn tập điểm yếu. Tải file Excel/CSV, không cần đăng ký, miễn phí 100%.">
+<meta name="theme-color" content="#297a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f4;--card:#ffffff;--text:#0f172a;--muted:#64748b;
+  --accent:#297a2e;--accent-soft:rgba(41,122,46,.14);
+  --accent2:#d97706;--accent2-soft:rgba(217,119,6,.14);
+  --border:rgba(15,23,42,.08);--good:#16a34a;--bad:#dc2626;--info:#2563eb;
+  --shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(15,23,42,.06);
+  --shadow-lg:0 20px 50px rgba(15,23,42,.14);
+  --radius:20px;
+}
+body.dark{
+  --bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;
+  --accent:#34d399;--accent-soft:rgba(52,211,153,.16);
+  --accent2:#fbbf24;--accent2-soft:rgba(251,191,36,.16);
+  --border:rgba(248,250,252,.12);--good:#22c55e;--bad:#ef4444;--info:#60a5fa;
+  --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+html,body{overflow-x:hidden;max-width:100%;}
+body{
+  margin:0;padding:0;font-family:'Public Sans',Arial,sans-serif;
+  color:var(--text);background:var(--bg);line-height:1.65;font-size:16px;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  transition:background .3s ease,color .3s ease;
+}
+h1,h2,h3,h4,.font-display{font-family:'Baloo 2','Public Sans',sans-serif;letter-spacing:-.01em;}
+a{color:var(--accent);text-decoration:none;}
+img{max-width:100%;}
+.container{max-width:1140px;margin:0 auto;padding:0 22px;}
+section{padding:72px 0;}
+.section-kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);
+  background:var(--accent2-soft);padding:6px 14px;border-radius:99px;margin-bottom:14px;
+}
+.section-title{font-size:clamp(23px,6vw,38px);font-weight:800;line-height:1.22;margin:0 0 14px;word-break:break-word;}
+.section-sub{color:var(--muted);font-size:16px;max-width:640px;margin:0 0 40px;}
+.grad-text{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:inherit;font-weight:700;font-size:15.5px;padding:14px 26px;
+  border-radius:14px;border:none;cursor:pointer;transition:all .18s ease;text-decoration:none;
+}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(41,122,46,.32);}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 10px 24px rgba(41,122,46,.4);}
+body.dark .btn-primary{color:#06281e;}
+.btn-ghost{background:var(--card);color:var(--text);border:2px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+.btn-amber{background:var(--accent2-soft);color:var(--accent2);border:2px solid rgba(217,119,6,.28);}
+.btn-amber:hover{background:#fde68a;border-color:var(--accent2);transform:translateY(-2px);}
+.btn svg{flex:0 0 auto;}
+
+/* ---------- Navbar ---------- */
+.nav{
+  position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px;}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:19px;color:var(--text);}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#1d5c21);
+  display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;
+  box-shadow:0 4px 10px rgba(41,122,46,.35);
+}
+.nav-links{display:flex;align-items:center;gap:6px;}
+.nav-links a{
+  color:var(--muted);font-weight:600;font-size:14.5px;padding:8px 13px;border-radius:10px;transition:all .15s ease;
+}
+.nav-links a:hover{color:var(--accent);background:var(--accent-soft);}
+.nav-cta{display:flex;align-items:center;gap:10px;}
+.icon-btn{
+  width:44px;height:44px;border-radius:12px;border:2px solid var(--border);background:var(--card);
+  color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s ease;padding:0;flex:0 0 auto;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.05);}
+.hamburger{display:none;}
+.mobile-menu{display:none;flex-direction:column;gap:4px;padding:10px 22px 18px;border-top:1px solid var(--border);background:var(--bg);}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--muted);font-weight:600;font-size:15px;padding:11px 12px;border-radius:10px;}
+.mobile-menu a:hover{background:var(--accent-soft);color:var(--accent);}
+.mobile-menu .btn{margin-top:8px;}
+
+/* ---------- Hero ---------- */
+.hero{padding:56px 0 72px;overflow:hidden;position:relative;}
+.hero::before{
+  content:"";position:absolute;top:-180px;right:-120px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-soft),transparent 70%);pointer-events:none;
+}
+.hero::after{
+  content:"";position:absolute;bottom:-200px;left:-140px;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent2-soft),transparent 70%);pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;position:relative;z-index:1;}
+.hero h1{font-size:clamp(28px,7.5vw,54px);font-weight:800;line-height:1.15;margin:0 0 18px;word-break:break-word;}
+.hero p.lead{font-size:17.5px;color:var(--muted);margin:0 0 28px;max-width:520px;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;
+  font-size:12.5px;font-weight:700;background:var(--accent-soft);color:var(--accent);
+}
+.chip.amber{background:var(--accent2-soft);color:var(--accent2);}
+.chip.blue{background:#eff6ff;color:var(--info);}
+body.dark .chip.blue{background:rgba(96,165,250,.16);color:var(--info);}
+
+/* Phone mockup */
+.phone-wrap{display:flex;justify-content:center;perspective:1200px;}
+.phone{
+  position:relative;width:min(320px,86vw);aspect-ratio:9/17;background:var(--card);
+  border-radius:42px;border:10px solid #1c1c1e;box-shadow:var(--shadow-lg);
+  overflow:hidden;display:flex;flex-direction:column;transform:rotate(2deg);
+  transition:transform .4s ease;
+}
+.phone:hover{transform:rotate(0deg) translateY(-6px);}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:24px;background:#1c1c1e;border-radius:0 0 16px 16px;z-index:5;}
+.phone-screen{flex:1;overflow:hidden;padding:38px 14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:10px;}
+.p-header{display:flex;align-items:center;gap:8px;margin-bottom:2px;}
+.p-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#1d5c21);display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;}
+.p-title{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15px;line-height:1.1;}
+.p-sub{font-size:9.5px;color:var(--muted);}
+.p-progress{height:6px;border-radius:99px;background:var(--border);overflow:hidden;}
+.p-progress i{display:block;height:100%;width:62%;background:var(--accent);border-radius:99px;}
+.p-hud{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--muted);}
+.p-qcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:var(--shadow);}
+.p-qlabel{font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent2);margin-bottom:4px;}
+.p-qword{font-family:'Baloo 2',sans-serif;font-size:21px;font-weight:800;margin:0;}
+.p-opt{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;
+  border:2px solid var(--border);background:var(--card);font-size:11.5px;font-weight:600;
+}
+.p-opt .letter{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.p-opt.correct{border-color:var(--good);background:rgba(22,163,74,.12);}
+.p-opt.correct .letter{background:var(--good);color:#fff;}
+.p-opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.1);opacity:.55;}
+.p-opt.wrong .letter{background:var(--bad);color:#fff;}
+.p-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.p-stat{border-radius:12px;padding:9px 6px;text-align:center;background:var(--accent-soft);}
+.p-stat .v{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px;color:var(--accent);line-height:1;}
+.p-stat .l{font-size:9px;color:var(--muted);margin-top:3px;font-weight:600;}
+.p-stat.amber{background:var(--accent2-soft);}
+.p-stat.amber .v{color:var(--accent2);}
+
+/* ---------- Stats bar ---------- */
+.stats-bar{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:34px 0;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;}
+.stat-num{font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:var(--accent);line-height:1;}
+.stat-lbl{font-size:13px;color:var(--muted);font-weight:600;margin-top:6px;}
+
+/* ---------- Feature cards ---------- */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.feature-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 22px;transition:all .22s ease;box-shadow:var(--shadow);
+}
+.feature-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--accent);}
+.feature-icon{
+  width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+}
+.feature-card:nth-child(3n+2) .feature-icon{background:var(--accent2-soft);color:var(--accent2);}
+.feature-card:nth-child(3n) .feature-icon{background:#eff6ff;color:var(--info);}
+body.dark .feature-card:nth-child(3n) .feature-icon{background:rgba(96,165,250,.16);}
+.feature-card h3{font-size:17.5px;font-weight:700;margin:0 0 8px;}
+.feature-card p{font-size:14px;color:var(--muted);margin:0;line-height:1.55;}
+
+/* ---------- Steps guide ---------- */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative;}
+.step{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px 18px;position:relative;box-shadow:var(--shadow);
+}
+.step-num{
+  width:36px;height:36px;border-radius:11px;background:var(--accent);color:#fff;
+  font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+}
+body.dark .step-num{color:#06281e;}
+.step:nth-child(even) .step-num{background:var(--accent2);}
+.step h3{font-size:15.5px;font-weight:700;margin:0 0 7px;}
+.step p{font-size:13px;color:var(--muted);margin:0;line-height:1.55;}
+
+/* File format card */
+.format-card{
+  margin-top:30px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);overflow-x:auto;
+}
+.format-card h3{margin:0 0 6px;font-size:18px;font-weight:700;}
+.format-card .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px;}
+.format-table{width:100%;border-collapse:collapse;min-width:480px;font-size:13.5px;}
+.format-table th,.format-table td{padding:11px 14px;text-align:left;border:1px solid var(--border);}
+.format-table th{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;}
+.format-table td:first-child{font-weight:700;color:var(--text);}
+.format-note{margin-top:14px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;}
+.format-note svg{flex:0 0 auto;margin-top:2px;color:var(--accent2);}
+
+/* ---------- FAQ ---------- */
+.faq-list{max-width:780px;}
+.faq-item{border:1px solid var(--border);border-radius:16px;background:var(--card);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow);}
+.faq-q{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:18px 20px;background:none;border:none;cursor:pointer;font-family:inherit;
+  font-size:15.5px;font-weight:700;color:var(--text);text-align:left;
+}
+.faq-q .chev{transition:transform .25s ease;color:var(--accent);flex:0 0 auto;}
+.faq-item.open .faq-q .chev{transform:rotate(180deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.faq-a-inner{padding:0 20px 18px;color:var(--muted);font-size:14.5px;line-height:1.65;}
+
+/* ---------- Feedback ---------- */
+.fb-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:26px;align-items:start;}
+.fb-form-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);position:sticky;top:86px;
+}
+.fb-form-card h3{margin:0 0 4px;font-size:20px;font-weight:800;}
+.fb-form-card .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text);}
+.field input,.field textarea,.field select{
+  width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--border);
+  background:var(--bg);color:var(--text);font-family:inherit;font-size:14.5px;outline:none;transition:all .18s ease;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.field textarea{resize:vertical;min-height:96px;}
+.stars{display:flex;gap:6px;margin-bottom:14px;}
+.star{cursor:pointer;color:var(--border);transition:color .15s ease;line-height:1;padding:6px;margin:-6px;}
+.star.on{color:var(--accent2);}
+.fb-wall{display:flex;flex-direction:column;gap:12px;}
+.fb-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+.fb-count{font-size:13px;font-weight:700;color:var(--muted);}
+.fb-sort{display:flex;gap:6px;}
+.fb-sort button{
+  font-size:12px;font-weight:700;padding:6px 12px;border-radius:9px;border:1.5px solid var(--border);
+  background:var(--card);color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s ease;
+}
+.fb-sort button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+.fb-item{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;
+  box-shadow:var(--shadow);animation:fadeUp .35s ease both;
+}
+.fb-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fb-avatar{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  font-family:'Baloo 2',sans-serif;
+}
+.fb-name{font-weight:700;font-size:14.5px;}
+.fb-meta{font-size:11.5px;color:var(--muted);}
+.fb-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent2-soft);color:var(--accent2);margin-left:6px;}
+.fb-stars{color:var(--accent2);font-size:12px;letter-spacing:2px;}
+.fb-text{font-size:14.5px;line-height:1.6;margin:0 0 12px;color:var(--text);white-space:pre-wrap;word-break:break-word;}
+.fb-actions{display:flex;align-items:center;gap:8px;}
+.vote-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;
+  border:1.5px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:700;transition:all .15s ease;
+}
+.vote-btn:hover{border-color:var(--accent);color:var(--accent);}
+.vote-btn.up.voted{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+.vote-btn.down.voted{background:rgba(220,38,38,.1);border-color:var(--bad);color:var(--bad);}
+.vote-btn svg{transition:transform .15s ease;}
+.vote-btn:active svg{transform:scale(1.3);}
+.fb-empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:14px;border:2px dashed var(--border);border-radius:16px;background:var(--card);}
+.fb-note{margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.55;display:flex;gap:7px;align-items:flex-start;}
+.fb-note svg{flex:0 0 auto;margin-top:2px;color:var(--info);}
+
+/* ---------- CTA banner ---------- */
+.cta-banner{
+  background:linear-gradient(135deg,var(--accent),#1d5c21 60%,#144618);
+  border-radius:28px;padding:52px 40px;text-align:center;color:#fff;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+.cta-banner::before{
+  content:"";position:absolute;top:-80px;right:-60px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);
+}
+.cta-banner h2{font-size:clamp(24px,3.6vw,34px);font-weight:800;margin:0 0 12px;position:relative;}
+.cta-banner p{font-size:16px;opacity:.92;margin:0 0 26px;max-width:560px;margin-left:auto;margin-right:auto;position:relative;}
+.cta-banner .btn{background:#fff;color:var(--accent);font-size:17px;padding:16px 32px;position:relative;}
+.cta-banner .btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 28px rgba(0,0,0,.25);}
+
+/* ---------- Copyright ---------- */
+.copyright-card{
+  background:var(--card);border:1px solid var(--border);border-left:5px solid var(--accent);
+  border-radius:var(--radius);padding:30px 32px;box-shadow:var(--shadow);
+}
+.copyright-card h3{margin:0 0 6px;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px;}
+.copyright-card .author{color:var(--accent);font-weight:800;}
+.copyright-card p{font-size:14.5px;line-height:1.75;color:var(--text);margin:12px 0;}
+.copyright-card ul{margin:10px 0 0;padding-left:0;list-style:none;}
+.copyright-card li{font-size:14px;color:var(--muted);padding:7px 0 7px 26px;position:relative;line-height:1.6;}
+.copyright-card li::before{
+  content:"";position:absolute;left:2px;top:13px;width:12px;height:12px;border-radius:4px;
+  background:var(--accent-soft);border:2px solid var(--accent);
+}
+.copyright-card a{font-weight:700;}
+
+/* ---------- Footer ---------- */
+footer{background:var(--card);border-top:1px solid var(--border);padding:36px 0 28px;margin-top:40px;}
+.footer-grid{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
+.footer-brand{display:flex;align-items:center;gap:10px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:17px;}
+.footer-copy{font-size:12.5px;color:var(--muted);}
+.footer-links{display:flex;gap:18px;}
+.footer-links a{font-size:13px;font-weight:600;color:var(--muted);}
+.footer-links a:hover{color:var(--accent);}
+
+/* ---------- Back to top ---------- */
+#toTop{
+  position:fixed;right:20px;bottom:20px;width:46px;height:46px;border-radius:14px;border:none;
+  background:var(--accent);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 20px rgba(41,122,46,.4);opacity:0;transform:translateY(16px);pointer-events:none;
+  transition:all .25s ease;z-index:90;
+}
+#toTop.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+#toTop:hover{transform:translateY(-3px);}
+
+/* ---------- Reveal animation ---------- */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:40px;text-align:center;}
+  .hero p.lead{margin-left:auto;margin-right:auto;}
+  .hero-actions,.hero-chips{justify-content:center;}
+  .features-grid{grid-template-columns:repeat(2,1fr);}
+  .steps{grid-template-columns:repeat(2,1fr);}
+  .fb-grid{grid-template-columns:1fr;}
+  .fb-form-card{position:static;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:24px;}
+}
+/* Ẩn nút "Mở ứng dụng" trên nav khi màn hình hẹp để tránh tràn ngang */
+@media (max-width:600px){
+  .nav-cta > .btn{display:none;}
+}
+@media (max-width:680px){
+  section{padding:48px 0;}
+  .container{padding:0 18px;}
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .brand{font-size:17px;}
+  .brand-mark{width:34px;height:34px;border-radius:10px;}
+  .features-grid{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr;}
+  .cta-banner{padding:36px 20px;border-radius:22px;}
+  .copyright-card{padding:22px 18px;}
+  .footer-grid{flex-direction:column;text-align:center;}
+  .footer-links{justify-content:center;flex-wrap:wrap;gap:14px;}
+  /* Nút CTA trong hero chiếm full width để dễ chạm */
+  .hero-actions{flex-direction:column;align-items:stretch;}
+  .hero-actions .btn{width:100%;justify-content:center;padding:16px 20px;font-size:16px;min-height:52px;}
+  .hero{padding:36px 0 52px;}
+  .hero p.lead{font-size:16px;}
+  /* Input 16px+ để iOS không tự zoom khi gõ */
+  .field input,.field textarea,.field select,.fm-search-input{font-size:16px !important;padding:13px 15px;}
+  .field textarea{min-height:110px;}
+  .btn{min-height:50px;}
+  .faq-q{padding:16px 18px;font-size:15px;min-height:52px;}
+  .vote-btn{padding:9px 16px;min-height:44px;font-size:13px;}
+  .fb-sort button{padding:9px 14px;min-height:40px;font-size:12.5px;}
+  .stat-num{font-size:28px;}
+  .section-sub{font-size:15px;margin-bottom:30px;}
+  .feature-card{padding:20px 18px;}
+  .step{padding:20px 16px;}
+  .format-card{padding:18px 16px;}
+  .fb-form-card{padding:22px 18px;}
+  /* Mockup điện thoại: bỏ xoay, thu nhỏ nhẹ */
+  .phone{transform:none;width:min(280px,80vw);}
+  .phone:hover{transform:translateY(-4px);}
+  #toTop{width:48px;height:48px;right:14px;bottom:14px;}
+  .nav-inner{height:60px;gap:10px;}
+}
+@media (max-width:400px){
+  .brand{font-size:15.5px;}
+  .hero h1{font-size:26px;}
+  .stats-grid{gap:18px;}
+  .stat-num{font-size:24px;}
+  .stat-lbl{font-size:12px;}
+  .chip{font-size:11.5px;padding:5px 10px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+      Trắc Nghiệm Từ Vựng
+    </a>
+    <div class="nav-links">
+      <a href="#gioi-thieu">Giới thiệu</a>
+      <a href="#chuc-nang">Chức năng</a>
+      <a href="#huong-dan">Hướng dẫn</a>
+      <a href="#ban-quyen">Bản quyền</a>
+    </div>
+    <div class="nav-cta">
+      <button class="icon-btn" id="themeToggle" title="Chuyển giao diện sáng/tối" aria-label="Chuyển giao diện sáng/tối">
+        <svg id="iconMoon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="iconSun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <a class="btn btn-primary" href="https://trongnhan2002.github.io/Trac_Nghiem_Tu_Vung/" target="_blank" rel="noopener" style="padding:10px 18px;font-size:14px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Mở ứng dụng
+      </a>
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Mở menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#gioi-thieu">Giới thiệu</a>
+    <a href="#chuc-nang">Chức năng</a>
+    <a href="#huong-dan">Hướng dẫn</a>
+    <a href="#ban-quyen">Bản quyền</a>
+    <a class="btn btn-primary" href="https://trongnhan2002.github.io/Trac_Nghiem_Tu_Vung/" target="_blank" rel="noopener">Mở ứng dụng ngay</a>
+  </div>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero" id="top">
+  <div class="container hero-grid">
+    <div class="reveal">
+      <span class="section-kicker">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Học từ vựng thông minh — Miễn phí 100%
+      </span>
+      <h1>Master từ vựng<br>với <span class="grad-text">Trắc Nghiệm Từ Vựng</span></h1>
+      <p class="lead">Ứng dụng luyện từ vựng đa ngôn ngữ qua trắc nghiệm và gõ từ. Tải ngay bộ từ của bạn bằng file Excel/CSV, ôn tập điểm yếu, nhận thành tựu — không cần đăng ký.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://trongnhan2002.github.io/Trac_Nghiem_Tu_Vung/" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Bắt đầu học ngay
+        </a>
+        <a class="btn btn-ghost" href="#huong-dan">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Xem hướng dẫn
+        </a>
+      </div>
+      <div class="hero-chips">
+        <span class="chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Không cần đăng ký</span>
+        <span class="chip amber"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải file Excel/CSV</span>
+        <span class="chip blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> Cài đặt như app (PWA)</span>
+      </div>
+    </div>
+
+    <!-- Phone mockup -->
+    <div class="phone-wrap reveal">
+      <div class="phone" aria-hidden="true">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="p-header">
+            <span class="p-logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <div>
+              <div class="p-title">Quizling</div>
+              <div class="p-sub">Trắc Nghiệm Từ Vựng</div>
+            </div>
+          </div>
+          <div class="p-hud"><span>Câu 8 / 13</span><span>Đúng 7 · Sai 1</span></div>
+          <div class="p-progress"><i></i></div>
+          <div class="p-qcard">
+            <div class="p-qlabel">Chọn nghĩa đúng</div>
+            <p class="p-qword">Serendipity</p>
+          </div>
+          <div class="p-opt"><span class="letter">A</span><span>Sự may mắn tình cờ</span></div>
+          <div class="p-opt correct"><span class="letter">B</span><span>Trùng hợp ngẫu nhiên đẹp</span></div>
+          <div class="p-opt wrong"><span class="letter">C</span><span>Bi kịch đau thương</span></div>
+          <div class="p-opt"><span class="letter">D</span><span>Khả năng siêu nhiên</span></div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="v">87%</div><div class="l">Điểm số</div></div>
+            <div class="p-stat amber"><div class="v">3</div><div class="l">Thành tựu</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== STATS BAR ==================== -->
+<div class="stats-bar">
+  <div class="container stats-grid">
+    <div class="reveal"><div class="stat-num">100%</div><div class="stat-lbl">Miễn phí, không quảng cáo</div></div>
+    <div class="reveal"><div class="stat-num">10+</div><div class="stat-lbl">Ngôn ngữ hỗ trợ</div></div>
+    <div class="reveal"><div class="stat-num">5+</div><div class="stat-lbl">Định dạng tệp hỗ trợ</div></div>
+    <div class="reveal"><div class="stat-num">3</div><div class="stat-lbl">Chiều học linh hoạt</div></div>
+  </div>
+</div>
+
+<!-- ==================== GIỚI THIỆU ==================== -->
+<section id="gioi-thieu">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-kicker">Giới thiệu</span>
+      <h2 class="section-title">Một công cụ học từ vựng <span class="grad-text">đơn giản nhưng mạnh mẽ</span></h2>
+      <p class="section-sub">Trắc Nghiệm Từ Vựng (Quizling) giúp bạn biến bất kỳ danh sách từ vựng nào thành bài luyện tập tương tác. Chỉ cần một file Excel/CSV — bạn đã có ngay bộ đề trắc nghiệm, chế độ gõ từ, hệ thống gợi ý và bảng thống kê chi tiết.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <h3>Dành cho ai?</h3>
+        <p>Học sinh, sinh viên, người đi làm muốn luyện từ vựng ngoại ngữ; giáo viên muốn tạo bộ đề nhanh cho lớp; bất kỳ ai cần memorize danh sách khái niệm.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Triết lý thiết kế</h3>
+        <p>Tối giản, nhanh, không rườm rà. Mở web → tải file → làm bài ngay. Không tài khoản, không quảng cáo, không làm phiền. Dữ liệu chỉ nằm trên thiết bị của bạn.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>Chạy mọi nơi</h3>
+        <p>Hoàn toàn bằng trình duyệt: điện thoại, máy tính bảng, laptop. Hỗ trợ cài đặt như ứng dụng thật (PWA) và giao diện tối để học ban đêm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CHỨC NĂNG ==================== -->
+<section id="chuc-nang" style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-kicker">Chức năng</span>
+      <h2 class="section-title">Mọi thứ bạn cần để <span class="grad-text">học từ vựng hiệu quả</span></h2>
+      <p class="section-sub">Đầy đủ tính năng từ tạo bộ đề, luyện tập đa dạng, đến ôn tập tập trung vào từ yếu.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>Trắc nghiệm 4 lựa chọn</h3>
+        <p>Chọn đáp án đúng trong 4 phương án. Phản hồi tức thì: đúng — xanh, sai — rung đỏ và lộ đáp án.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+        <h3>Chế độ nhập từ (gõ)</h3>
+        <p>Không chỉ chọn — bạn phải gõ đúng chính tả. Có gợi ý mở từng chữ cái để không bị bí từ.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+        <h3>3 chiều học linh hoạt</h3>
+        <p>Ngoại ngữ → Việt, Việt → Ngoại ngữ, hoặc Ngẫu nhiên 50/50 để luyện cả hai chiều cùng lúc.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div>
+        <h3>Tải file Excel/CSV hàng loạt</h3>
+        <p>Hỗ trợ .xlsx .xls .xlsm .csv .tsv .txt. Kéo thả nhiều file cùng lúc, tự động chọn mã hóa cho CSV.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3>Thư viện tệp & tìm kiếm</h3>
+        <p>Lưu trữ bộ sưu tập file ngay trên trình duyệt, tìm kiếm nhanh, chọn nhiều file để trộn thành một bộ đề lớn.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h3>Lưu tiến độ & tiếp tục</h3>
+        <p>Bài làm giữa chừng được tự động lưu. Mở lại là tiếp tục ngay từ câu bạn đang dừng — tối đa 5 phiên.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+        <h3>Thành tựu & huy chương</h3>
+        <p>Vàng, bạc, đồng cho các mốc điểm số và chuỗi đúng. Ghi nhận nỗ lực để giữ động lực học tập.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <h3>Ôn tập từ yếu</h3>
+        <p>Sau mỗi bài, ứng dụng tổng hợp những từ bạn hay sai và đề xuất ôn lại — học đúng vào chỗ yếu.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
+        <h3>Phát âm & gợi ý</h3>
+        <p>Nghe phát âm từ vựng (text-to-speech), xem gợi ý nghĩa và mở từng chữ cái khi gõ từ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== HƯỚNG DẪN ==================== -->
+<section id="huong-dan">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-kicker">Hướng dẫn sử dụng</span>
+      <h2 class="section-title">5 bước để <span class="grad-text">luyện từ trong 1 phút</span></h2>
+      <p class="section-sub">Không cần cài đặt, không cần tài khoản. Chỉ cần trình duyệt và một file từ vựng.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <h3>Mở ứng dụng</h3>
+        <p>Truy cập trang web trên điện thoại hoặc máy tính. Có thể "Cài đặt vào màn hình chính" để dùng như app.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <h3>Tải file từ vựng</h3>
+        <p>Kéo thả file Excel/CSV vào khung tải, hoặc chọn từ thư viện đã lưu. Hỗ trợ nhiều file cùng lúc.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <h3>Chọn chế độ & chiều</h3>
+        <p>Trắc nghiệm hoặc Nhập từ; chọn chiều Ngoại ngữ→Việt, Việt→Ngoại ngữ, hoặc Ngẫu nhiên.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <h3>Làm bài</h3>
+        <p>Trả lời từng câu. Dùng nút phát âm, gợi ý khi cần. Bài giữa chừng được tự động lưu.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">5</div>
+        <h3>Xem kết quả & ôn tập</h3>
+        <p>Xem điểm, thành tựu đạt được và danh sách từ yếu. Nhấn ôn tập để luyện lại những từ sai.</p>
+      </div>
+    </div>
+
+    <div class="format-card reveal">
+      <h3>Định dạng file từ vựng</h3>
+      <p class="sub">File của bạn cần có đúng 3 cột theo thứ tự sau (dòng tiêu đề tùy chọn):</p>
+      <table class="format-table">
+        <thead><tr><th>Cột 1</th><th>Cột 2</th><th>Cột 3</th></tr></thead>
+        <tbody>
+          <tr><td>Language</td><td>Nghĩa tiếng Việt</td><td>Ghi chú</td></tr>
+          <tr><td>Từ vựng ngoại ngữ (VD: apple, 猫, りんご…)</td><td>Nghĩa tương ứng tiếng Việt</td><td>Ghi chú thêm (VD: danh từ, /ˈæp.əl/, ví dụ…)</td></tr>
+        </tbody>
+      </table>
+      <div class="format-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Mẹo: Nếu file CSV hiển thị lỗi font, hãy chọn mã hóa (encoding) khác trong ứng dụng — file sẽ tự đọc lại. Với file Excel (.xlsx/.xls) không cần lo lắng về mã hóa. Hỗ trợ mọi ngôn ngữ: Anh, Nhật, Hàn, Trung, Pháp, Đức…</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FAQ ==================== -->
+<section id="faq" style="padding-top:0;">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-kicker">Câu hỏi thường gặp</span>
+      <h2 class="section-title">Những điều bạn có thể <span class="grad-text">muốn biết</span></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q">Ứng dụng có mất phí không? Có quảng cáo không?<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Hoàn toàn miễn phí 100% và không có quảng cáo. Tác giả phát triển vì đam mê và mong muốn hỗ trợ cộng đồng học tập.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Dữ liệu và file của tôi có được lưu trên máy chủ không?<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Không. Ứng dụng không thu thập thông tin và cơ sở dữ liệu người dùng. Mọi file, tiến độ và cài đặt chỉ được lưu cục bộ trên trình duyệt của chính thiết bị bạn (localStorage). Xóa dữ liệu trình duyệt là xóa toàn bộ.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Tôi có thể học ngoại ngữ nào?<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Bất kỳ ngôn ngữ nào! Vì bạn tự cung cấp danh sách từ vựng qua file, ứng dụng không giới hạn ngôn ngữ: Anh, Nhật, Hàn, Trung, Pháp, Đức, Tây Ban Nha… thậm chí các cặp từ chuyên ngành, y thuật ngữ đều được.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Làm sao để cài đặt như ứng dụng trên điện thoại?<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Ứng dụng hỗ trợ PWA. Trên Android: mở bằng Chrome → menu "Cài đặt ứng dụng" / "Thêm vào màn hình chính". Trên iPhone (Safari): nút Chia sẻ → "Thêm vào Màn hình chính". Sau đó mở như một app độc lập, không cần mở trình duyệt.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Tôi muốn góp ý hoặc báo lỗi thì làm sao?<span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Hãy gửi email trực tiếp đến tác giả: <b>trongnhanlk2002@gmail.com</b>. Mọi góp ý và báo lỗi đều được tác giả đón nhận.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CTA ==================== -->
+<section>
+  <div class="container">
+    <div class="cta-banner reveal">
+      <h2>Sẵn sàng luyện từ vựng chưa?</h2>
+      <p>Mở ứng dụng ngay, tải bộ từ của bạn và bắt đầu hành trình chinh phục từ vựng. Miễn phí, không đăng ký, chỉ 30 giây để bắt đầu.</p>
+      <a class="btn" href="https://trongnhan2002.github.io/Trac_Nghiem_Tu_Vung/" target="_blank" rel="noopener">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Mở Trắc Nghiệm Từ Vựng ngay
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BẢN QUYỀN ==================== -->
+<section id="ban-quyen" style="padding-top:0;">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-kicker">Tuyên bố quyền tác giả</span>
+      <h2 class="section-title">Bản quyền thuộc về <span class="grad-text">Lê Trần Trọng Nhân</span></h2>
+    </div>
+    <div class="copyright-card reveal">
+      <h3>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M14.83 9.17a4 4 0 1 0 0 5.66"/></svg>
+        Tuyên bố quyền tác giả
+      </h3>
+      <p>Mọi nội dung, thiết kế, mã nguồn, cấu trúc dữ liệu và giao diện hiển thị trên trang web này (Trắc Nghiệm Từ Vựng) đều thuộc quyền sở hữu trí tuệ hợp pháp của tác giả <span class="author">Lê Trần Trọng Nhân</span>. Mọi thông tin và tài nguyên tích hợp trên trang web/ứng dụng được bảo vệ theo quy định pháp luật về quyền tác giả. Nghiêm cấm mọi hành vi sao chép, chỉnh sửa, phân phối, tái sử dụng hoặc khai thác thương mại bất kỳ phần nào của trang web/ứng dụng này dưới mọi hình thức khi chưa có sự chấp thuận bằng văn bản từ tác giả.</p>
+      <ul>
+        <li>Trang web/ứng dụng không thu thập thông tin và CSDL của người dùng.</li>
+        <li>Mọi thông tin liên hệ vùi lòng gửi đến địa chỉ email: <a href="mailto:trongnhanlk2002@gmail.com">trongnhanlk2002@gmail.com</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand">
+        <span class="brand-mark" style="width:32px;height:32px;border-radius:9px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        Trắc Nghiệm Từ Vựng
+      </div>
+      <div class="footer-copy" style="margin-top:6px;">© 2026 Lê Trần Trọng Nhân. Bảo lưu mọi quyền.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#gioi-thieu">Giới thiệu</a>
+      <a href="#chuc-nang">Chức năng</a>
+      <a href="#huong-dan">Hướng dẫn</a>
+      <a href="https://trongnhan2002.github.io/Trac_Nghiem_Tu_Vung/" target="_blank" rel="noopener">Mở ứng dụng</a>
+      <a href="mailto:trongnhanlk2002@gmail.com">Liên hệ</a>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="Lên đầu trang">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Theme toggle ---------- */
+  var themeBtn = document.getElementById('themeToggle');
+  var iconMoon = document.getElementById('iconMoon');
+  var iconSun = document.getElementById('iconSun');
+  function applyTheme(dark){
+    document.body.classList.toggle('dark', dark);
+    iconMoon.style.display = dark ? 'none' : 'block';
+    iconSun.style.display = dark ? 'block' : 'none';
+    try{ localStorage.setItem('tntv_theme', dark ? 'dark' : 'light'); }catch(e){}
+  }
+  var savedTheme = null;
+  try{ savedTheme = localStorage.getItem('tntv_theme'); }catch(e){}
+  applyTheme(savedTheme === 'dark');
+  themeBtn.addEventListener('click', function(){ applyTheme(!document.body.classList.contains('dark')); });
+
+  /* ---------- Mobile menu ---------- */
+  var hamburger = document.getElementById('hamburger');
+  var mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', function(){ mobileMenu.classList.toggle('open'); });
+  mobileMenu.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ mobileMenu.classList.remove('open'); });
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  /* ---------- Back to top ---------- */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    toTop.classList.toggle('show', window.scrollY > 500);
+  }, {passive:true});
+  toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll('.faq-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.parentElement;
+      var answer = item.querySelector('.faq-a');
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(o){
+        o.classList.remove('open');
+        o.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if(!isOpen){
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
